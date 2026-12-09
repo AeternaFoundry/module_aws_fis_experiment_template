@@ -122,5 +122,14 @@ resource "aws_fis_experiment_template" "fis_experiment_templates" {
       selection_mode = target.value.selection_mode
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      update = timeouts.value.update
+    }
+  }
 }
 

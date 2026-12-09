@@ -54,6 +54,10 @@ Optional:
             - value (required)
         - resource_type (required)
         - selection_mode (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -124,6 +128,11 @@ EOT
       resource_type  = string
       selection_mode = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -165,6 +174,14 @@ EOT
     ])
     error_message = "must be in the format of PT10S"
   }
-  # Note: 24 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.fis_experiment_templates : (
+        v.log_configuration == null || (v.log_configuration.cloudwatch_logs_configuration == null || ((can(regex(":\\*$", v.log_configuration.cloudwatch_logs_configuration.log_group_arn)))))
+      )
+    ])
+    error_message = "all of: ARN must end with `:*` (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
